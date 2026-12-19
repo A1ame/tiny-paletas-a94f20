@@ -1,0 +1,8 @@
+{"chapters":[
+{"id":"web","title":"Веб-уязвимости","levels":[
+ {"title":"Основы","topics":[{"id":"http","title":"HTTP, куки и сессии"},{"id":"owasp","title":"OWASP Top 10"}]},
+ {"title":"Атаки на клиента","topics":[{"id":"xss","title":"XSS"},{"id":"csrf","title":"CSRF"}]},
+ {"title":"Инъекции и файлы","topics":[{"id":"sqli","title":"SQL-инъекции (SQLi)"},{"id":"lfi","title":"LFI"},{"id":"rfi","title":"RFI"}]},
+ {"title":"Продвинутый уровень","topics":[{"id":"ssrf","title":"SSRF"}]}]},
+{"id":"net","title":"Сетевая безопасность","levels":[]},
+{"id":"crypto","title":"Криптография","levels":[]}]}

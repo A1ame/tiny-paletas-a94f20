@@ -1,0 +1,56 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cyber</title>
+<style>
+:root{--bg:#000;--fg:#eaeaea;--ln:#222;--mu:#777;--cb:#111;--hb:#2c2c2c}:root[data-t=light]{--bg:#fff;--fg:#111;--ln:#ddd;--cb:#f3f3f3;--hb:#e6e6e6}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+button,input{font:inherit;color:inherit}h1,h2,h3{font-weight:600;line-height:1.3}
+.mu,.top{color:var(--mu)}.top{cursor:pointer;margin-bottom:28px}
+.chap,.node,.opt{display:block;width:100%;text-align:left;padding:14px 18px;border:1px solid var(--ln);background:none;border-radius:8px;margin-bottom:10px;cursor:pointer}
+.chap:hover,.node:hover,.opt:hover{border-color:#777}.chap h3{margin:0}.empty{opacity:.35;cursor:default}
+.lvl{color:var(--mu);font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin:32px 0 12px}
+.tree{border-left:1px solid var(--ln);margin-left:8px;padding-left:20px}
+.node{position:relative}.node:before{content:"";position:absolute;left:-21px;top:50%;width:20px;border-top:1px solid var(--ln)}
+.done:after{content:"✓";position:absolute;right:16px}
+.tabs{display:flex;gap:8px;margin:20px 0 28px}.tabs button{width:auto;padding:6px 16px;border:1px solid var(--ln);background:none;border-radius:20px;cursor:pointer}
+.tabs .on{background:var(--fg);color:var(--bg)}
+pre,code{background:var(--cb);border-radius:6px}code{padding:2px 6px}pre{padding:14px;overflow:auto}
+blockquote{margin:16px 0;padding-left:16px;border-left:2px solid #555;color:#aaa}
+.card{border:1px solid var(--ln);border-radius:12px;padding:48px 28px;min-height:200px;text-align:center;cursor:pointer;font-size:18px}
+.row{display:flex;justify-content:space-between;margin-top:16px}.row button{width:auto;padding:8px 20px;border:1px solid var(--ln);background:none;border-radius:8px;cursor:pointer}
+input{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.q{margin-bottom:32px}.ok{color:#6c6}.bad{color:#c66}
+b{background:var(--hb);padding:0 4px;border-radius:3px}.imp{border:1px solid var(--ln);border-left:4px solid var(--fg);background:var(--cb);padding:12px 16px;border-radius:6px;margin:18px 0}.imp:before{content:"ВАЖНО  ";font-size:12px;letter-spacing:.1em;color:var(--mu)}#th{position:fixed;top:12px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ln);background:var(--bg);cursor:pointer}</style>
+<button id=th onclick=tt()>◐</button><main id="app"></main>
+<script>
+document.documentElement.dataset.t=localStorage.t||"dark";function tt(){const r=document.documentElement;r.dataset.t=r.dataset.t=="dark"?"light":"dark";localStorage.t=r.dataset.t}
+const A=document.getElementById('app'),P=JSON.parse(localStorage.p||'{}'),save=()=>localStorage.p=JSON.stringify(P);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const get=async(u,t)=>{try{const r=await fetch(u);if(!r.ok)throw 0;return t?r.text():r.json()}catch{return null}};
+let C;const course=async()=>C||(C=await get('content/course.json'));
+function md(t){const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+let o='',L=t.split('\n'),i=0;while(i<L.length){const l=L[i];
+if(l.startsWith('```')){const c=[];i++;while(i<L.length&&!L[i].startsWith('```'))c.push(L[i++]);i++;o+='<pre>'+esc(c.join('\n'))+'</pre>';continue}
+const m=l.match(/^(#{1,3}) (.*)/);if(m){const n=m[1].length+1;o+=`<h${n}>${inl(m[2])}</h${n}>`;i++;continue}
+if(/^- /.test(l)){o+='<ul>';while(i<L.length&&/^- /.test(L[i]))o+='<li>'+inl(L[i++].slice(2))+'</li>';o+='</ul>';continue}
+if(l.startsWith('> ')){o+='<blockquote>'+inl(l.slice(2))+'</blockquote>';i++;continue}
+if(l.startsWith('! ')){o+='<div class=imp>'+inl(l.slice(2))+'</div>';i++;continue}
+if(l.trim())o+='<p>'+inl(l)+'</p>';i++}return o}
+async function route(){const h=location.hash.slice(2).split('/');
+if(h[0]=='c')return chap(h[1]);if(h[0]=='t')return topic(h[1],h[2],h[3]||'theory');home()}
+addEventListener('hashchange',route);route();
+async function home(){const c=await course();A.innerHTML='<h1>Cyber</h1>'+c.chapters.map(x=>{const n=x.levels.reduce((s,l)=>s+l.topics.length,0);
+return `<button class="chap ${n?'':'empty'}" ${n?`onclick="location.hash='#/c/${x.id}'"`:''}><h3>${x.title}</h3><span class=mu>${n?n+' тем':'скоро'}</span></button>`}).join('')}
+async function chap(id){const c=(await course()).chapters.find(x=>x.id==id);
+A.innerHTML=`<div class=top onclick="location.hash='#/'">← назад</div><h1>${c.title}</h1>`+c.levels.map((l,i)=>`<div class=lvl>${i+1}. ${l.title}</div><div class=tree>`+l.topics.map(t=>`<button class="node ${P[id+t.id]?'done':''}" onclick="location.hash='#/t/${id}/${t.id}'">${t.title}</button>`).join('')+'</div>').join('')}
+async function topic(ch,id,tab){const c=(await course()).chapters.find(x=>x.id==ch),t=c.levels.flatMap(l=>l.topics).find(x=>x.id==id),b=`content/${ch}/${id}/`;
+const T=[['theory','Теория'],['cards','Карточки'],['tasks','Задачи']];
+A.innerHTML=`<div class=top onclick="location.hash='#/c/${ch}'">← ${c.title}</div><h1>${t.title}</h1><div class=tabs>`+T.map(([k,n])=>`<button class="${k==tab?'on':''}" onclick="location.hash='#/t/${ch}/${id}/${k}'">${n}</button>`).join('')+'</div><div id=B></div>';
+const B=document.getElementById('B'),d=await get(b+(tab=='theory'?'theory.md':tab+'.json'),tab=='theory');
+if(!d)return B.innerHTML=`<p class=mu>Контент пока не добавлен.<br>Положи файлы в <code>${b}</code></p>`;
+if(tab=='theory')B.innerHTML=md(d);
+if(tab=='cards'){let i=0,s=0;const r=()=>{B.innerHTML=`<div class=card>${esc(s?d[i].a:d[i].q)}</div><div class=row><button id=p>←</button><span class=mu>${i+1} / ${d.length}</span><button id=n>→</button></div>`;
+B.firstChild.onclick=()=>{s=!s;r()};p.onclick=()=>{i=(i+d.length-1)%d.length;s=0;r()};n.onclick=()=>{i=(i+1)%d.length;s=0;r()}};r()}
+if(tab=='tasks'){const ok=new Set();B.innerHTML=d.map((q,i)=>`<div class=q><p><b>${i+1}.</b> ${esc(q.q)}</p>`+(q.t=='choice'?q.o.map((o,j)=>`<button class=opt onclick="ans(${i},${j})">${esc(o)}</button>`).join(''):`<input id=i${i}><button class=opt onclick="ans(${i},document.getElementById('i${i}').value)">Проверить</button>`)+`<div id=e${i}></div></div>`).join('');
+window.ans=(i,v)=>{const q=d[i],g=q.t=='choice'?v==q.a:q.a.some(a=>a.toLowerCase().replace(/\s+/g,'')==String(v).toLowerCase().replace(/\s+/g,'')),e=document.getElementById('e'+i);
+e.className=g?'ok':'bad';e.textContent=(g?'✓ Верно. ':'✗ Неверно. ')+q.e;if(g){ok.add(i);if(ok.size==d.length){P[ch+id]=1;save()}}}}}
+</script></html>
