@@ -1,8 +1,9 @@
 {"chapters":[
 {"id":"web","title":"Веб-уязвимости","levels":[
  {"title":"Основы","topics":[{"id":"http","title":"HTTP, куки и сессии"},{"id":"owasp","title":"OWASP Top 10"}]},
+ {"title":"Контроль доступа и аутентификация","topics":[{"id":"idor","title":"IDOR / Broken Access Control"},{"id":"auth","title":"Broken Authentication"},{"id":"redirect","title":"Open Redirect"}]},
  {"title":"Атаки на клиента","topics":[{"id":"xss","title":"XSS"},{"id":"csrf","title":"CSRF"}]},
- {"title":"Инъекции и файлы","topics":[{"id":"sqli","title":"SQL-инъекции (SQLi)"},{"id":"lfi","title":"LFI"},{"id":"rfi","title":"RFI"}]},
- {"title":"Продвинутый уровень","topics":[{"id":"ssrf","title":"SSRF"}]}]},
+ {"title":"Инъекции и файлы","topics":[{"id":"sqli","title":"SQL-инъекции (SQLi)"},{"id":"cmdi","title":"Command Injection"},{"id":"xxe","title":"XXE (XML External Entity)"},{"id":"traversal","title":"Path Traversal"},{"id":"lfi","title":"LFI"},{"id":"rfi","title":"RFI"},{"id":"upload","title":"File Upload Vulnerabilities"}]},
+ {"title":"Продвинутый уровень","topics":[{"id":"deserial","title":"Insecure Deserialization"},{"id":"ssrf","title":"SSRF"}]}]},
 {"id":"net","title":"Сетевая безопасность","levels":[]},
 {"id":"crypto","title":"Криптография","levels":[]}]}
